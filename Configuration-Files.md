@@ -81,6 +81,33 @@ The code-agent's CPC repo has project-level settings with:
 - SessionStart compact reminder for project conventions
 - Plugin configuration (superpowers, commit-commands, etc.)
 
+## `CLAUDE.md` / `AGENTS.md`
+
+### Code-Agent: `AGENTS.md`
+
+The CPC repo uses `AGENTS.md` as its CLAUDE.md. Contains:
+- Project purpose (TypeScript SDK for Best-of-N plan generation)
+- 4-phase pipeline architecture (Generate -> Evaluate -> Merge -> Verify)
+- Source tree layout, development workflow (Makefile-first via `dev.mk`)
+- Key conventions (ESM-only, Zod v4, immutable interfaces, `import type`)
+- Hook descriptions (PostToolUse linting, Stop CI gate, compact reminders)
+
+### Science-Agent: `CLAUDE.md`
+
+The paper repo's CLAUDE.md (~184 lines) is a rich project state document:
+- Current phase: ASE 2026 Research Track paper writing
+- Paper status, session history, key file locations
+- 5 key competitors to cite and differentiate
+- Research documents index (50+ files across publication strategy, literature, experiments, evaluation)
+- 24 new findings from evaluation sessions
+- Human eval results from domain experts
+
+This gives the science-agent full research context when filing issues and reviewing PRs.
+
+### Code-Agent Memory: `feedback_use_makefile.md`
+
+Always use `make -f dev.mk <target>`. Never bypass the Makefile with direct `devbox run` commands.
+
 ## `.claude/rules/` Files
 
 See [[Agent-Rules-Reference]] for detailed documentation.
