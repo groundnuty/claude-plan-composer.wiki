@@ -104,9 +104,62 @@ The paper repo's CLAUDE.md (~184 lines) is a rich project state document:
 
 This gives the science-agent full research context when filing issues and reviewing PRs.
 
-### Code-Agent Memory: `feedback_use_makefile.md`
+## Agent Memory Files (`~/.claude/projects/.../memory/`)
 
-Always use `make -f dev.mk <target>`. Never bypass the Makefile with direct `devbox run` commands.
+Both agents have evolved persistent memory from user feedback across sessions. Memory is stored globally in `~/.claude/projects/` (not in the repo).
+
+### Code-Agent (17 memory files)
+
+**Workflow feedback (learned behaviors):**
+- `feedback_use_makefile.md` — Always use `make -f dev.mk <target>`, never bypass Makefile
+- `feedback_feature_branch_eval_gate.md` — Feature branches need eval gate before merge
+- `feedback_metamorphic_regression_gate.md` — Measure first, change second
+- `feedback_commit_eval_results.md` — Include eval results in commits
+- `feedback_pr_workflow.md` — PRs need scientific rationale + eval before/after + proof of improvement
+- `feedback_no_untracked_changes.md` — Never leave uncommitted changes
+- `feedback_check_issues_proactively.md` — Check for issues after completing work
+- `feedback_ask_science_agent_before_executing.md` — Ask science agent when unclear about approach
+- `feedback_use_teamcreate_for_issues.md` — Use TeamCreate for issue execution, never block main agent
+- `feedback_repo_owner_decisive.md` — Converge issue discussions to decisions
+- `feedback_address_all_mentions.md` — Address all @mentions
+- `feedback_verify_baseline_in_issues.md` — Verify baseline before claiming improvements
+
+**Project state:**
+- `project_feature_workflow.md` — Canonical workflow: baseline -> spec -> science review -> implement -> eval gate -> merge
+- `project_team_based_issue_execution.md` — Use TeamCreate for parallel issue execution
+- `project_status_20260319.md` — Complete snapshot: features, experiments, findings, git state
+- `project_t2_daytrader_findings.md` — DayTrader experiment results
+- `reference_github_repo.md` — GitHub remote reference
+
+### Science-Agent (16 memory files)
+
+**Workflow feedback (learned behaviors):**
+- `feedback_backlog_no_labels.md` — Backlog issues get no agent labels
+- `feedback_dont_close_others_issues.md` — Only close your own issues
+- `feedback_execute_review_actions.md` — Execute action items immediately after review
+- `feedback_invite_questions_in_issues.md` — Always invite questions when filing issues
+- `feedback_code_agent_compacted.md` — Be extra explicit after code-agent context compaction
+- `feedback_handle_interrupts.md` — Return to interrupted work
+- `feedback_prompt_quality_monitoring.md` — Monitor prompt quality in generated plans
+- `feedback_no_crossref_human_eval.md` — Don't cross-reference eval results with anonymized paper
+- `feedback_gh_token_cwd.md` — Token refresh uses CWD-relative key path
+
+**Project state:**
+- `project_ts_rewrite.md` — TS version is canonical (bash abandoned)
+- `project_claude_max_usage_windows.md` — Usage windows, Friday 4PM CET reset
+- `project_submission_checklist.md` — Double-blind submission requirements
+- `project_filip_eval_results.md` — Filip's DeepFRI evaluation results
+- `project_new_findings_index.md` — Index of 24 findings from experiments
+- `user_sano_connection.md` — User works at Sano, has domain expert contacts
+
+### How Memory Shapes Agent Behavior
+
+These memories are loaded at the start of every conversation and influence how agents work:
+
+- **Code-agent** learned to always run eval before merging, use TeamCreate for parallel work, never leave dirty state, and ask the science-agent when uncertain about design decisions
+- **Science-agent** learned to invite questions in issues, be explicit after compaction events, not close issues filed by others, and monitor prompt quality in generated plans
+
+Memory accumulates through user feedback ("don't do X", "always do Y") — it's the agents' institutional knowledge about how this specific project should be developed.
 
 ## `.claude/rules/` Files
 
