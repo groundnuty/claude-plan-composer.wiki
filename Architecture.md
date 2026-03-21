@@ -56,6 +56,18 @@ Single GitHub Action (`.github/workflows/agent-router.yml`) with 3 jobs:
 
 Networking: GitHub Actions runner joins the Tailscale VPN as an ephemeral `tag:ci-runner` node to reach agent machines.
 
+**Why `tmux send-keys`?** Claude Code has no built-in mechanism to send a prompt to a running session from outside. There is no `claude inject` command — it's the [#1 requested feature](https://github.com/anthropics/claude-code/issues/24947) (issue #24947, labeled `high-priority`, `area:core`, open since Feb 2026). The alternatives we evaluated:
+
+| Approach | Why it doesn't work |
+|---|---|
+| `--resume` flag | Starts a new process, doesn't inject into running one |
+| `-p` flag | One-shot headless mode, creates new process |
+| Hooks | Reactive to internal events only, cannot initiate new turns |
+| Agent Teams `SendMessage` | Intra-team only, not cross-session or cross-machine |
+| File watching | Claude Code has no file-watcher trigger |
+
+`tmux send-keys` via SSH is the widely-used workaround — it types text into the Claude Code input as if the user typed it. When `claude inject` ships, it will replace this hack.
+
 ### 3. Agent Config (`.github/agent-config.json`)
 
 Registry of agents, their VM addresses, tmux sessions, and Projects board mappings. Adding a new agent = one entry here + SSH secret + label.
