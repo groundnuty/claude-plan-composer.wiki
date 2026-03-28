@@ -17,6 +17,7 @@ A human steers direction, reviews critical decisions, and approves merges.
 | [[Agent-Router-Action]] | The GitHub Action that routes work between agents |
 | [[Configuration-Files]] | All configuration files with explanations |
 | [[Design-Lessons]] | What we learned building this system |
+| [[Production-Results]] | 11-day analysis: 120 issues, 163 PRs, 7.5x throughput |
 | [[Troubleshooting]] | Common issues and fixes |
 
 ## Quick Start
