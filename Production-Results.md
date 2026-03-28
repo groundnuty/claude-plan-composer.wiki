@@ -172,11 +172,46 @@ The human (`groundnuty`):
 
 ### What Could Improve
 
-1. **Rubber-stamp reviews** — 80% of reviews are LGTM without substantive feedback
-2. **No human in review loop** — agent-to-agent reviews may miss issues a human would catch
-3. **Science-agent never creates PRs** — could contribute code directly for simple changes
-4. **Labels not cleaned up** — many closed issues still show `in-review` label
-5. **Token expiry** — code-agent occasionally comments as `groundnuty` when GH_TOKEN expires
+#### Workflow Gaps
+
+1. **Rubber-stamp reviews (80%)** — most reviews are LGTM without substantive feedback. The science-agent approves too easily. Could be improved with a structured review checklist or explicit criteria per issue type.
+2. **No human in review loop** — agent-to-agent reviews may miss issues a human would catch. Consider flagging PRs above a complexity threshold for human review.
+3. **Science-agent never creates PRs** — 0 PRs out of 188. Could contribute code directly for simple changes (doc updates, config tweaks) instead of always filing issues for code-agent.
+4. **Labels not cleaned up** — many closed issues still show `in-review` label. Need a post-merge hook or rule to remove status labels on close.
+5. **Code-agent sometimes merges before review** — turn-based enforcement is fragile. The "STOP after PR" instruction works ~90% of the time. Remaining 10% requires the merge command to be embedded in the LGTM response flow.
+
+#### Identity and Authentication
+
+6. **Token expiry** — `GH_TOKEN` from `claude.sh` expires after 1 hour. Code-agent falls back to personal keyring token, commenting/committing as `groundnuty`. Token refresh embedded in command blocks helps but isn't 100%.
+7. **`git remote set-url` with token** — code-agent modifies remote URL with bot token. When token expires, manual `git push` breaks. Rules now use `git -c url.insteadOf` but older sessions may still have the problem.
+
+#### Rules Reliability
+
+8. **Rules ignored ~20% of the time** — Claude Code treats rules as advisory, not mandatory. Critical actions (token refresh, review request comment, return to main) must be embedded in chained command blocks, not separate instructions.
+9. **More rules = less adherence** — code-agent has 5 rules files (132 lines), science-agent has 2 (113 lines). Code-agent ignores rules more often. Keep rules lean.
+10. **Post-compaction context loss** — after context compaction, agents forget workflow patterns. SessionStart compact hooks help but don't fully restore behavioral context.
+11. **Stale rules from feature branches** — agent branches from old main, works with outdated rules. Rule "pull main before branching" helps but requires the agent to already have that rule.
+
+#### Infrastructure
+
+12. **tmux send-keys fragility** — requires SSH + Tailscale + tmux. Stale sessions crash the Action. C-c needed to clear input. Can be replaced by Channels (MCP-based event push, research preview).
+13. **Duplicate event routing** — issue created with `--label` fires both `opened` and `labeled`. Fixed by filtering to `labeled` only, but easy to regress.
+14. **SessionStart hook stdout invisible** — Claude Code doesn't inject SessionStart hook stdout into conversation. Workaround: async hook uses tmux send-keys to inject pending issues as a prompt.
+15. **Sandbox TLS issue** — `enableWeakerNetworkIsolation: true` required for `gh` CLI (Go binary) in macOS sandbox. Without it, all HTTPS requests fail.
+
+#### Future Architecture
+
+16. **Channels (replace tmux)** — MCP-based event push into running sessions. Cleaner than SSH+tmux, two-way, supports permission relay. Research preview, requires `--dangerously-load-development-channels`.
+17. **Remote Control** — `claude --remote-control` lets you monitor and steer agents from phone/browser via claude.ai/code. Available now.
+18. **`/loop` for polling** — `/loop 5m check for code-agent issues` as backup poller. Session-scoped (3-day expiry), fires when idle.
+19. **Claude Code GitHub Actions** — official `@claude` in issues/PRs spawns a session on GitHub runners. Different tradeoff: no local files but no SSH needed. Could complement local agents for simple tasks.
+20. **Third agent (writing-agent)** — paper-writing agent working on same repo as science-agent. Turn-based workflow handles shared repo naturally. Just needs separate tmux session, GitHub App, and label.
+
+#### Emergent Patterns to Codify
+
+21. **TeamCreate for parallel work** — code-agent evolved to use TeamCreate with git worktrees for long-running tasks. This pattern emerged from practice, not from initial rules. Should be documented as standard practice.
+22. **Science-agent adding specs while code-agent offline** — science-agent posts follow-up comments with additional specs. Code-agent picks up everything on restart. This "async spec enrichment" pattern is valuable and should be encouraged.
+23. **Self-filed bugs** — code-agent filed 15 issues for bugs it discovered during implementation. This self-awareness pattern should be reinforced in rules.
 
 ---
 
